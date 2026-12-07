@@ -1,6 +1,6 @@
 # PlantLite
 
-[![CI](https://github.com/kara52/PlantLite/actions/workflows/ci.yml/badge.svg)](https://github.com/kara52/PlantLite/actions/workflows/ci.yml)
+[![CI](https://github.com/AliceWWei/PlantLite/actions/workflows/ci.yml/badge.svg)](https://github.com/AliceWWei/PlantLite/actions/workflows/ci.yml)
 
 A small plant-layout and piping tool for Windows: a **C# / WPF** desktop app on top of a **C++20 geometry core**.
 It loads a process plant (equipment, steelwork and pipes), shows it in 3D, checks it for clashes and produces a
