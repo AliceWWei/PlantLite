@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/PlantLite.App/PlantLite.App.csproj" />
+    <Project Path="src/PlantLite.Core/PlantLite.Core.csproj" />
+    <Project Path="src/PlantLite.Native/PlantLite.Native.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/PlantLite.Tests/PlantLite.Tests.csproj" />
+  </Folder>
+</Solution>

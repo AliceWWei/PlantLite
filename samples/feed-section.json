@@ -1,0 +1,147 @@
+// PlantLite sample: the feed section of a small process unit.
+// Units are millimetres, Z up. Pipes are routed from nozzle to nozzle through waypoints.
+//
+// Two problems are designed in, for the clash check to find:
+//   * P-1003 drops through both columns of pipe-rack frame PR-F3 (hard clash);
+//   * P-1001 passes 33 mm from instrument stand IS-01 (fails a 50 mm clearance check).
+{
+  "name": "DEMO-SITE",
+  "description": "Feed section: tank, pump, preheater and column",
+  "units": "mm",
+  "zones": [
+    {
+      "name": "Z-100",
+      "description": "Feed and preheat",
+      "equipment": [
+        {
+          "name": "T-101",
+          "description": "Feed tank",
+          "primitives": [
+            { "type": "cylinder", "from": [0, 0, 0], "to": [0, 0, 4000], "diameter": 2400 }
+          ],
+          "nozzles": [
+            { "name": "N1", "position": [1200, 0, 500], "direction": [1, 0, 0], "bore": 100 },
+            { "name": "N2", "position": [0, 0, 4000], "direction": [0, 0, 1], "bore": 80 }
+          ]
+        },
+        {
+          "name": "P-101",
+          "description": "Feed pump",
+          "primitives": [
+            { "type": "box", "min": [2900, -600, 0], "max": [4900, 600, 300] },
+            { "type": "box", "min": [3000, -400, 300], "max": [3800, 400, 1000] },
+            { "type": "cylinder", "from": [3800, 0, 650], "to": [4800, 0, 650], "diameter": 450 }
+          ],
+          "nozzles": [
+            { "name": "N1", "position": [3000, 0, 700], "direction": [-1, 0, 0], "bore": 100 },
+            { "name": "N2", "position": [3400, 0, 1000], "direction": [0, 0, 1], "bore": 80 }
+          ]
+        },
+        {
+          "name": "E-101",
+          "description": "Feed preheater",
+          "primitives": [
+            { "type": "cylinder", "from": [8000, 3000, 1500], "to": [13000, 3000, 1500], "diameter": 1000 },
+            { "type": "box", "min": [8800, 2600, 0], "max": [9200, 3400, 1100] },
+            { "type": "box", "min": [11800, 2600, 0], "max": [12200, 3400, 1100] }
+          ],
+          "nozzles": [
+            { "name": "N1", "position": [8500, 3000, 2000], "direction": [0, 0, 1], "bore": 80 },
+            { "name": "N2", "position": [12500, 3000, 2000], "direction": [0, 0, 1], "bore": 80 }
+          ]
+        }
+      ],
+      "structures": [
+        {
+          "name": "IS-01",
+          "description": "Instrument stand",
+          "primitives": [
+            { "type": "box", "min": [1500, 90, 0], "max": [1700, 290, 1200] }
+          ]
+        }
+      ],
+      "pipes": [
+        {
+          "name": "P-1001",
+          "description": "Pump suction",
+          "bore": 100,
+          "from": "T-101/N1",
+          "to": "P-101/N1",
+          "waypoints": [[2000, 0, 500], [2000, 0, 700]],
+          "valves": [{ "tag": "HV-1001", "type": "Gate" }]
+        },
+        {
+          "name": "P-1002",
+          "description": "Pump discharge to preheater, via the rack",
+          "bore": 80,
+          "from": "P-101/N2",
+          "to": "E-101/N1",
+          "waypoints": [[3400, 0, 5150], [3400, 1500, 5150], [8500, 1500, 5150], [8500, 3000, 5150]],
+          "valves": [
+            { "tag": "NRV-1002", "type": "Check" },
+            { "tag": "HV-1002", "type": "Gate" }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Z-200",
+      "description": "Fractionation",
+      "equipment": [
+        {
+          "name": "C-101",
+          "description": "Fractionation column",
+          "primitives": [
+            { "type": "cylinder", "from": [16000, 0, 0], "to": [16000, 0, 20000], "diameter": 1800 }
+          ],
+          "nozzles": [
+            { "name": "N1", "position": [15100, 0, 8000], "direction": [-1, 0, 0], "bore": 80 }
+          ]
+        }
+      ],
+      "pipes": [
+        {
+          "name": "P-1003",
+          "description": "Preheated feed to column",
+          "bore": 80,
+          "from": "E-101/N2",
+          "to": "C-101/N1",
+          "waypoints": [[12500, 3000, 3500], [14000, 3000, 3500], [14000, 0, 3500], [14000, 0, 8000]]
+        }
+      ]
+    },
+    {
+      "name": "Z-900",
+      "description": "Pipe rack",
+      "structures": [
+        {
+          "name": "PR-F1",
+          "description": "Rack frame at x = 6000",
+          "primitives": [
+            { "type": "box", "min": [5850, 850, 0], "max": [6150, 1150, 5000] },
+            { "type": "box", "min": [5850, 1850, 0], "max": [6150, 2150, 5000] },
+            { "type": "box", "min": [5850, 850, 4700], "max": [6150, 2150, 5000] }
+          ]
+        },
+        {
+          "name": "PR-F2",
+          "description": "Rack frame at x = 10000",
+          "primitives": [
+            { "type": "box", "min": [9850, 850, 0], "max": [10150, 1150, 5000] },
+            { "type": "box", "min": [9850, 1850, 0], "max": [10150, 2150, 5000] },
+            { "type": "box", "min": [9850, 850, 4700], "max": [10150, 2150, 5000] }
+          ]
+        },
+        {
+          "name": "PR-F3",
+          "description": "Rack frame at x = 14000",
+          "primitives": [
+            { "type": "box", "min": [13850, 850, 0], "max": [14150, 1150, 5000] },
+            { "type": "box", "min": [13850, 1850, 0], "max": [14150, 2150, 5000] },
+            { "type": "box", "min": [13850, 850, 4700], "max": [14150, 2150, 5000] }
+          ]
+        }
+      ]
+    }
+  ]
+}

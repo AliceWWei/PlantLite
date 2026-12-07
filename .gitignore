@@ -1,0 +1,15 @@
+# .NET
+bin/
+obj/
+*.user
+*.suo
+.vs/
+TestResults/
+
+# CMake / C++
+native/build/
+out/
+CMakeUserPresets.json
+
+# Packaged builds
+artifacts/

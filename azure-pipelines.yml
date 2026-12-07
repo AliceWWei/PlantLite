@@ -1,0 +1,51 @@
+# Azure Pipelines equivalent of .github/workflows/ci.yml.
+# Both run build.ps1, so the build is defined once and the CI service is interchangeable.
+
+trigger:
+  branches:
+    include: [main]
+
+pr:
+  branches:
+    include: [main]
+
+pool:
+  vmImage: windows-2025
+
+variables:
+  buildConfiguration: Release
+
+steps:
+  - task: UseDotNet@2
+    displayName: Install .NET SDK from global.json
+    inputs:
+      packageType: sdk
+      useGlobalJson: true
+
+  - pwsh: ./build.ps1 -Configuration $(buildConfiguration) -TestResults $(Common.TestResultsDirectory)
+    displayName: Build and test (C++ and .NET)
+
+  - task: PublishTestResults@2
+    displayName: Publish GoogleTest results
+    condition: succeededOrFailed()
+    inputs:
+      testResultsFormat: JUnit
+      testResultsFiles: $(Common.TestResultsDirectory)/native-tests.xml
+      testRunTitle: plantcore (C++)
+
+  - task: PublishTestResults@2
+    displayName: Publish xUnit results
+    condition: succeededOrFailed()
+    inputs:
+      testResultsFormat: VSTest
+      testResultsFiles: $(Common.TestResultsDirectory)/*.trx
+      testRunTitle: PlantLite (.NET)
+
+  - pwsh: dotnet publish src/PlantLite.App/PlantLite.App.csproj -c $(buildConfiguration) -r win-x64 --self-contained false -o $(Build.ArtifactStagingDirectory)/PlantLite
+    displayName: Package the app
+
+  - task: PublishPipelineArtifact@1
+    displayName: Upload the app
+    inputs:
+      targetPath: $(Build.ArtifactStagingDirectory)/PlantLite
+      artifact: PlantLite-win-x64

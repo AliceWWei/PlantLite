@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- .NET binding to the C++ core (plantcore.dll) through its flat C API. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>PlantLite.Native</RootNamespace>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <!-- Where CMake puts plantcore.dll; override with /p:PlantCoreBinDir=... -->
+    <PlantCoreBinDir Condition="'$(PlantCoreBinDir)' == ''">$(MSBuildThisFileDirectory)..\..\native\build\bin\Release\</PlantCoreBinDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\PlantLite.Core\PlantLite.Core.csproj" />
+  </ItemGroup>
+
+  <!-- Copied next to every app or test that references this project. -->
+  <ItemGroup>
+    <None Include="$(PlantCoreBinDir)plantcore.dll" Link="plantcore.dll" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+  </ItemGroup>
+
+  <Target Name="RequirePlantCore" BeforeTargets="BeforeBuild" Condition="!Exists('$(PlantCoreBinDir)plantcore.dll')">
+    <Error Text="plantcore.dll not found in $(PlantCoreBinDir). Build the C++ core first with ./build.ps1, or: cmake -S native -B native/build -A x64 ; cmake --build native/build --config Release" />
+  </Target>
+
+</Project>
